@@ -1,4 +1,4 @@
-`#!/usr/bin/env bash
+``#!/usr/bin/env bash
 set -e
 [ -n "$DEBUG" ] && set -x
 
@@ -97,4 +97,3 @@ cleanup
 buildDockerAppExecutionImage
 pushImageToRepo
 cleanup
-`
