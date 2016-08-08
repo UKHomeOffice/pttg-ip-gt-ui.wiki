@@ -1,8 +1,8 @@
-``#!/usr/bin/env bash
-set -e
-[ -n "$DEBUG" ] && set -x
+    #!/usr/bin/env bash
+    set -e
+    [ -n "$DEBUG" ] && set -x
 
-setup() {
+    setup() {
 	echo "build number:: " ${BUILD_NUMBER}
 
 	VERSION_NUMBER=0.1.0
@@ -18,9 +18,9 @@ setup() {
 		echo "The project specific build file is missing or not executable."
 		exit 1
 	fi
-}
+    }
 
-cleanup() {
+    cleanup() {
 	CONTAINERS=$(docker ps -aq)
 
 	if [ ! -z "$CONTAINERS" -a "$CONTAINERS" != " " ]; then
@@ -33,39 +33,39 @@ cleanup() {
 	if [ ! -z "$IMAGES" -a "$IMAGES" != " " ]; then
 		docker rmi -f $IMAGES
 	fi
-}
+    }
 
-createDockerImageToExecuteBuildIn() {
+    createDockerImageToExecuteBuildIn() {
 	echo "building docker image to execute app build"
 	docker build -f src/main/docker/Dockerfile.build -t pttg-family-migration-api-build .
-}
+    }
 
-executeBuild() {
+    executeBuild() {
 	echo "running docker image as named container - pttg-family-migration-api-build"
 	docker run --name pttg-family-migration-api-build\
 		-e "VERSION_NUMBER=${VERSION_NUMBER}" \
 		-e "BUILD_NUMBER=${BUILD_NUMBER}" \
 		pttg-family-migration-api-build
-}
+    }
 
-# Make this call an external script that populates the folder that is then copied into the Docker image.
-assembleAssetsToCreateDockerAppExecutionImage () {
+    # Make this call an external script that populates the folder that is then copied into the Docker image.
+    assembleAssetsToCreateDockerAppExecutionImage () {
 
 	# Call project specific script to build image
 	./scripts/assembleAssetsToCreateDockerAppExecutionImage.sh ${ARTIFACT}
 
-#	mkdir build || true
-#	mkdir build/docker || true
-#	docker cp build.uk.gov.digital.ho.proving.income.service:/code/build/build/libs/$ARTIFACT build/docker/
-#	cp src/main/resources/run.sh build/docker/
-#	cp -R src/main/resources/json build/docker/
-#	cp src/main/docker/Dockerfile build/docker/
-}
+    #	mkdir build || true
+    #	mkdir build/docker || true
+    #	docker cp build.uk.gov.digital.ho.proving.income.service:/code/build/build/libs/$ARTIFACT build/docker/
+    #	cp src/main/resources/run.sh build/docker/
+    #	cp -R src/main/resources/json build/docker/
+    #	cp src/main/docker/Dockerfile build/docker/
+    }
 
-buildDockerAppExecutionImage() {
+    buildDockerAppExecutionImage() {
 	echo "build docker image for app::"
 	cd build/docker
-	#TAG="quay.io/ukhomeofficedigital/uk.gov.digital.ho.proving.income.api:${VERSION_NUMBER}.${BUILD_NUMBER}"
+	        #TAG="quay.io/ukhomeofficedigital/uk.gov.digital.ho.proving.income.api:${VERSION_NUMBER}.${BUILD_NUMBER}"
 	if [[ -n ${BUILD_NUMBER} ]]; then
 		TAG="quay.io/ukhomeofficedigital/pttg-family-migration-api:${VERSION_NUMBER}.${BUILD_NUMBER}"
 	else
@@ -73,27 +73,27 @@ buildDockerAppExecutionImage() {
 	fi
 	echo "building " ${TAG}
 	docker build -t ${TAG} .
-}
+    }
 
-pushImageToRepo() {
+    pushImageToRepo() {
 	docker push ${TAG}
-}
+    }
 
-# -----
-# Build
-# -----
+    # -----
+    # Build
+    # -----
 
-# Inputs:
-#   1. family migration api
-#   2. Version
-#   3. Build number
+    # Inputs:
+    #   1. family migration api
+    #   2. Version
+    #   3. Build number
 
-setup
-cleanup
-createDockerImageToExecuteBuildIn
-executeBuild
-assembleAssetsToCreateDockerAppExecutionImage
-cleanup
-buildDockerAppExecutionImage
-pushImageToRepo
-cleanup
+    setup
+    cleanup
+    createDockerImageToExecuteBuildIn
+    executeBuild
+    assembleAssetsToCreateDockerAppExecutionImage
+    cleanup
+    buildDockerAppExecutionImage
+    pushImageToRepo
+    cleanup
